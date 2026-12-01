@@ -673,7 +673,9 @@ static void conf_url(char *buf, size_t bufsz) {
     fclose(f);
 }
 
-/* Same content settings-service writes on the MDB, replaced atomically. */
+/* Same content settings-service writes on the MDB, replaced atomically.
+ * Servers are verified against the system CA bundle; a drop-in in
+ * /etc/systemd/journal-upload.conf.d can point at a private CA. */
 static int conf_write(const char *url) {
     static const char tmp[] = JOURNAL_CONF ".tmp";
     FILE *f = fopen(tmp, "w");
@@ -682,7 +684,7 @@ static int conf_write(const char *url) {
         return -1;
     }
     fprintf(f, "[Upload]\nURL=%s\nServerKeyFile=-\nServerCertificateFile=-\n"
-               "TrustedCertificateFile=-\n", url);
+               "TrustedCertificateFile=/etc/ssl/certs/ca-certificates.crt\n", url);
     fflush(f);
     fsync(fileno(f));
     fclose(f);
